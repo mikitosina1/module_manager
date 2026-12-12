@@ -40,6 +40,7 @@ export default function ModuleManagerPage() {
                 ...current,
                 [module.alias]: updatedModule,
             }));
+            window.location.reload();
         } catch {
             setErrorKey('modulemanager.action_error');
         } finally {
