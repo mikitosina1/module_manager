@@ -22,7 +22,7 @@ class SetModulePermissionsRequest extends FormRequest
 
     public function moduleName(): string
     {
-        return (string) $this->route('module');
+        return (string)$this->route('module');
     }
 
     public function permissions(): array

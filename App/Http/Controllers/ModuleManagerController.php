@@ -39,9 +39,25 @@ class ModuleManagerController extends Controller
         if ($module) {
             $module->enable();
 
-            return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_enabled', ['module' => $moduleName])], 200);
+            return response()->json(
+                [
+                    'message' => Lang::get(
+                        'modulemanager::module_manager_lang.module_enabled',
+                        ['module' => $moduleName]
+                    )
+                ],
+                200
+            );
         } else {
-            return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_not_found', ['module' => $moduleName])], 404);
+            return response()->json(
+                [
+                    'message' => Lang::get(
+                        'modulemanager::module_manager_lang.module_not_found',
+                        ['module' => $moduleName]
+                    )
+                ],
+                404
+            );
         }
     }
 
@@ -60,12 +76,36 @@ class ModuleManagerController extends Controller
                 $module->disable();
                 $this->clearCache();
 
-                return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_disabled', ['module' => $moduleName])], 200);
+                return response()->json(
+                    [
+                        'message' => Lang::get(
+                            'modulemanager::module_manager_lang.module_disabled',
+                            ['module' => $moduleName]
+                        )
+                    ],
+                    200
+                );
             } else {
-                return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_not_found', ['module' => $moduleName])], 404);
+                return response()->json(
+                    [
+                        'message' => Lang::get(
+                            'modulemanager::module_manager_lang.module_not_found',
+                            ['module' => $moduleName]
+                        )
+                    ],
+                    404
+                );
             }
         } else {
-            return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_cant_disabled', ['module' => $moduleName])], 200);
+            return response()->json(
+                [
+                    'message' => Lang::get(
+                        'modulemanager::module_manager_lang.module_cant_disabled',
+                        ['module' => $moduleName]
+                    )
+                ],
+                200
+            );
         }
     }
 
@@ -93,8 +133,16 @@ class ModuleManagerController extends Controller
         $moduleName = $request->input('module');
 
         $modulePath = base_path('Modules/'.$moduleName);
-        if (! is_dir($modulePath)) {
-            return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_not_found', ['module' => $moduleName])], 404);
+        if (!is_dir($modulePath)) {
+            return response()->json(
+                [
+                    'message' => Lang::get(
+                        'modulemanager::module_manager_lang.module_not_found',
+                        ['module' => $moduleName]
+                    )
+                ],
+                404
+            );
         }
 
         try {
@@ -107,9 +155,25 @@ class ModuleManagerController extends Controller
                 throw new Exception('Failed to execute composer dump-autoload: '.implode("\n", $output));
             }
 
-            return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.module_deleted', ['module' => $moduleName])], 200);
+            return response()->json(
+                [
+                    'message' => Lang::get(
+                        'modulemanager::module_manager_lang.module_deleted',
+                        ['module' => $moduleName]
+                    )
+                ],
+                200
+            );
         } catch (Exception $e) {
-            return response()->json(['message' => Lang::get('modulemanager::module_manager_lang.problem_delete_module', ['module' => $moduleName])], 500);
+            return response()->json(
+                [
+                    'message' => Lang::get(
+                        'modulemanager::module_manager_lang.problem_delete_module',
+                        ['module' => $moduleName]
+                    )
+                ],
+                500
+            );
         }
     }
 
@@ -120,7 +184,7 @@ class ModuleManagerController extends Controller
      */
     protected function deleteDirectory(string $dir = ''): void
     {
-        if (! file_exists($dir)) {
+        if (!file_exists($dir)) {
             return;
         }
 

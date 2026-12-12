@@ -8,7 +8,8 @@ readonly class EnableModuleAction
 {
     public function __construct(
         private ModuleManagerService $modules
-    ) {}
+    ) {
+    }
 
     public function execute(string $moduleName): array
     {

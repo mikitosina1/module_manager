@@ -16,16 +16,17 @@ class ModuleManagerService
     ];
 
     public function __construct(
-        private readonly ModuleCacheService      $cache,
-        private readonly ModuleSettingsService   $settings,
+        private readonly ModuleCacheService $cache,
+        private readonly ModuleSettingsService $settings,
         private readonly ModuleSettingsInitializer $initializer,
         private readonly ModulePermissionService $permissions,
-    ) {}
+    ) {
+    }
 
     public function list(): array
     {
         return collect(Module::all())
-            ->map(fn ($module) => [
+            ->map(fn($module) => [
                 'id' => $module->get('id'),
                 'name' => $module->getName(),
                 'alias' => $module->get('alias'),
@@ -40,12 +41,41 @@ class ModuleManagerService
             ->toArray();
     }
 
+    private function toArray(
+        LaravelModule $module
+    ): array {
+        return [
+            'id' => $module->get('id') ?? $module->getLowerName(),
+            'name' => $module->getName(),
+            'alias' => $module->get('alias'),
+            'enabled' => $module->isEnabled(),
+            'path' => $module->getPath(),
+            'version' => $module->get('version'),
+            'description' => $module->getDescription(),
+            'admin_actions' => ModuleAdminActionRegistrar::getActions($module->getName()),
+        ];
+    }
+
     public function enable(string $moduleName): array
     {
         $module = $this->findOrFail($moduleName);
         $module->enable();
 
         return $this->toArray($module);
+    }
+
+    private function findOrFail(
+        string $moduleName
+    ): LaravelModule {
+        $module = Module::find($moduleName);
+
+        if (!$module) {
+            abort(404, __('modulemanager::module_manager_lang.module_not_found', [
+                'module' => $moduleName,
+            ]));
+        }
+
+        return $module;
     }
 
     public function disable(string $moduleName): array
@@ -56,6 +86,16 @@ class ModuleManagerService
         $module->disable();
 
         return $this->toArray($module);
+    }
+
+    private function ensureNotProtected(
+        string $moduleName
+    ): void {
+        if (in_array($moduleName, self::PROTECTED_MODULES, true)) {
+            abort(403, __('modulemanager::module_manager_lang.module_cant_disabled', [
+                'module' => $moduleName,
+            ]));
+        }
     }
 
     public function delete(string $moduleName): void
@@ -87,7 +127,7 @@ class ModuleManagerService
         foreach ($permissions as $roleId => $rolePermissions) {
             foreach ($availablePermissions as $permission) {
                 $normalizedPermissions[$roleId][$permission] =
-                    (bool) ($rolePermissions[$permission] ?? false);
+                    (bool)($rolePermissions[$permission] ?? false);
             }
         }
 
@@ -97,6 +137,11 @@ class ModuleManagerService
         $current['permissions'] = $normalizedPermissions;
 
         $this->settings->update($moduleId, $current);
+    }
+
+    private function moduleId(LaravelModule $module): string
+    {
+        return $module->get('id') ?? $module->getLowerName();
     }
 
     public function getSettings(
@@ -137,7 +182,7 @@ class ModuleManagerService
                         'id' => $role->id,
                         'name' => $role->title,
                         'permissions' => collect($availablePermissions)
-                            ->mapWithKeys(fn (string $permission) => [
+                            ->mapWithKeys(fn(string $permission) => [
                                 $permission => $rolePermissions[$permission] ?? false,
                             ])
                             ->all(),
@@ -146,49 +191,5 @@ class ModuleManagerService
                 ->values()
                 ->all(),
         ];
-    }
-
-    private function moduleId(LaravelModule $module): string
-    {
-        return $module->get('id') ?? $module->getLowerName();
-    }
-
-    private function findOrFail(
-        string $moduleName
-    ): LaravelModule {
-        $module = Module::find($moduleName);
-
-        if (! $module) {
-            abort(404, __('modulemanager::module_manager_lang.module_not_found', [
-                'module' => $moduleName,
-            ]));
-        }
-
-        return $module;
-    }
-
-    private function toArray(
-        LaravelModule $module
-    ): array {
-        return [
-            'id' => $module->get('id') ?? $module->getLowerName(),
-            'name' => $module->getName(),
-            'alias' => $module->get('alias'),
-            'enabled' => $module->isEnabled(),
-            'path' => $module->getPath(),
-            'version' => $module->get('version'),
-            'description' => $module->getDescription(),
-            'admin_actions' => ModuleAdminActionRegistrar::getActions($module->getName()),
-        ];
-    }
-
-    private function ensureNotProtected(
-        string $moduleName
-    ): void {
-        if (in_array($moduleName, self::PROTECTED_MODULES, true)) {
-            abort(403, __('modulemanager::module_manager_lang.module_cant_disabled', [
-                'module' => $moduleName,
-            ]));
-        }
     }
 }

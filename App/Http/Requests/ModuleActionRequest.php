@@ -20,6 +20,6 @@ class ModuleActionRequest extends FormRequest
 
     public function moduleName(): string
     {
-        return (string) $this->route(self::ROUTE_MODULE);
+        return (string)$this->route(self::ROUTE_MODULE);
     }
 }
