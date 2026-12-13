@@ -7,7 +7,6 @@ Route::prefix('v1/admin/modules')
     ->middleware(['auth:sanctum', 'is_admin'])
     ->name('api.v1.admin.modules.')
     ->group(function () {
-
         Route::get('/', [ModuleController::class, 'index'])
             ->name('index');
 
@@ -23,12 +22,10 @@ Route::prefix('v1/admin/modules')
         Route::prefix('{module}/settings')
             ->name('settings.')
             ->group(function () {
-
                 Route::get('/', [ModuleController::class, 'getSettings'])
                     ->name('index');
 
                 Route::put('/access', [ModuleController::class, 'setAccess'])
                     ->name('access');
-
             });
     });
