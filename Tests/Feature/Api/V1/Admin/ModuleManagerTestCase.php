@@ -42,7 +42,7 @@ class ModuleManagerTestCase extends TestCase
         )->assertForbidden();
     }
 
-    public function test_admin_can_get_modules_list()
+    public function test_admin_can_get_modules_list(): void
     {
         $this->actingAsAdmin();
         $this->createTestModule123();
