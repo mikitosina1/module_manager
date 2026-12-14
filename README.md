@@ -9,7 +9,7 @@ An admin module for viewing and managing modules registered with `nwidart/larave
 - Delete a module through the module-management action.
 - Read module settings and configure module access/permissions.
 - Admin authorization, request validation, API Resources, service-layer helpers, and console commands.
-- Blade UI components and module translations.
+- React module management pages with localized translations.
 
 ## API
 
@@ -24,7 +24,7 @@ Routes are under `/api/v1/admin/modules` and require `auth:sanctum` and `is_admi
 | `GET` | `/api/v1/admin/modules/{module}/settings` | Read settings | `auth:sanctum`, `is_admin` |
 | `PUT` | `/api/v1/admin/modules/{module}/settings/access` | Update module access | `auth:sanctum`, `is_admin` |
 
-The route service provider adds the `/api` prefix shown above. The host may add further prefixes. The module also has legacy web routes under `/admin/module`; inspect the route files and host route list when integrating those routes.
+The route service provider adds the `/api` prefix shown above. The host may add further prefixes.
 
 ## Installation in a host application
 
@@ -36,7 +36,7 @@ php artisan module:enable ModuleManager
 php artisan migrate
 ```
 
-Run Composer dependency installation from the host root. Build frontend assets through the host's Vite setup if using the module's frontend package. Review `package.json` and the host Vite configuration before adding or changing asset entries.
+Run Composer dependency installation from the host root. The host Vite setup discovers the module's React entry point automatically.
 
 ## Requirements and compatibility
 
