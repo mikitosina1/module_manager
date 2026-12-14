@@ -26,7 +26,7 @@ class ModuleAdminActionRegistrar
         ?callable $condition = null
     ): void {
         if ($condition === null || $condition()) {
-            if (! isset(self::$actions[$moduleName])) {
+            if (!isset(self::$actions[$moduleName])) {
                 self::$actions[$moduleName] = [];
             }
 
@@ -46,5 +46,17 @@ class ModuleAdminActionRegistrar
     public static function getAllActions(): array
     {
         return self::$actions;
+    }
+
+    /**
+     * Return registered action buttons for module.
+     *
+     * @param  string  $moduleName
+     *
+     * @return array
+     */
+    public static function getActions(string $moduleName): array
+    {
+        return self::$actions[$moduleName] ?? [];
     }
 }

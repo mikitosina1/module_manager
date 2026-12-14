@@ -1,16 +1,31 @@
 <?php
 
-/*
-    |--------------------------------------------------------------------------
-    | API Routes
-    |--------------------------------------------------------------------------
-    |
-    | Here is where you can register API routes for your application. These
-    | routes are loaded by the RouteServiceProvider within a group which
-    | is assigned the "api" middleware group. Enjoy building your API!
-    |
-*/
+use Illuminate\Support\Facades\Route;
+use Modules\ModuleManager\App\Http\Controllers\Api\V1\Admin\ModuleController;
 
-// Route::middleware(['auth:sanctum'])->prefix('v1')->name('api.')->group(function () {
-//    Route::get('modulemanager', fn (Request $request) => $request->user())->name('modulemanager');
-// });
+Route::prefix('v1/admin/modules')
+    ->middleware(['auth:sanctum', 'is_admin'])
+    ->name('api.v1.admin.modules.')
+    ->group(function () {
+        Route::get('/', [ModuleController::class, 'index'])
+            ->name('index');
+
+        Route::post('/{module}/enable', [ModuleController::class, 'enable'])
+            ->name('enable');
+
+        Route::post('/{module}/disable', [ModuleController::class, 'disable'])
+            ->name('disable');
+
+        Route::delete('/{module}', [ModuleController::class, 'destroy'])
+            ->name('destroy');
+
+        Route::prefix('{module}/settings')
+            ->name('settings.')
+            ->group(function () {
+                Route::get('/', [ModuleController::class, 'getSettings'])
+                    ->name('index');
+
+                Route::put('/access', [ModuleController::class, 'setAccess'])
+                    ->name('access');
+            });
+    });

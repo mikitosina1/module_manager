@@ -1,76 +1,45 @@
-## Module Manager by <span style="color:#008066;">@mikitosina1</span>
+# ModuleManager
 
-#### Widget UI, to manage modules in Laravel 10<br><hr>
+An admin module for viewing and managing modules registered with `nwidart/laravel-modules`. It provides an admin UI component and authenticated admin API endpoints.
 
-![image](https://github.com/user-attachments/assets/f640f944-bc35-4fe9-acc3-13a931be421e)
+## Features
 
-<hr>
+- List installed modules.
+- Enable and disable a module.
+- Delete a module through the module-management action.
+- Read module settings and configure module access/permissions.
+- Admin authorization, request validation, API Resources, service-layer helpers, and console commands.
+- React module management pages with localized translations.
 
-#### <div style="color:#FFA500FF;"> Working now only with nwidart/laravel-modules & vite</div>
+## API
 
-<div style="color: cadetblue"> To install and test:</div>
-<ul>
-	<li> download from git to your projects <b style="color: #FFA500FF">/Modules</b> folder. </li>
-	<li> change/create file in root of project 'vite.config.js'
+Routes are under `/api/v1/admin/modules` and require `auth:sanctum` and `is_admin`:
 
-```js
-	const allPaths = await collectModuleAssetsPaths(paths, 'Modules');
+| Method | Endpoint | Purpose | Access |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/admin/modules` | List modules | `auth:sanctum`, `is_admin` |
+| `POST` | `/api/v1/admin/modules/{module}/enable` | Enable a module | `auth:sanctum`, `is_admin` |
+| `POST` | `/api/v1/admin/modules/{module}/disable` | Disable a module | `auth:sanctum`, `is_admin` |
+| `DELETE` | `/api/v1/admin/modules/{module}` | Delete a module | `auth:sanctum`, `is_admin` |
+| `GET` | `/api/v1/admin/modules/{module}/settings` | Read settings | `auth:sanctum`, `is_admin` |
+| `PUT` | `/api/v1/admin/modules/{module}/settings/access` | Update module access | `auth:sanctum`, `is_admin` |
 
-	return defineConfig({
-		plugins: [
-			laravel({
-				input: allPaths,
-				refresh: true,
-			})
-		]
-	});
-``` 
+The route service provider adds the `/api` prefix shown above. The host may add further prefixes.
 
-</li>
-	<li> inside you will find Makefile — you have there 2 options:
-		<ul>
-			<li> If you work on <span style="color:#ADD8E6FF">local</span> with <b>ddev</b>, run <b style="color:#90EE90FF">make setup-ddev</b>  </li>
-			<li> Another case, on <span style="color:#ADD8E6FF">server</span> <b style="color:#90EE90FF">make setup</b> </li>
-		</ul>
-	</li>
-	<li>In case, if something will not work (suppose not, but) Run commands Manually:
-		<ul>
-			<li>Composers command in folder of module </li>
-			<li>run: php artisan module:enable ModuleManager</li>
-			<li>Vite's command in root folder </li>
-		</ul>
-	</li>
-</ul>
+## Installation in a host application
 
-## Full root vite.config.js example:
+Place the repository at `Modules/ModuleManager` in a Laravel host using `nwidart/laravel-modules`. The host must register the provider from `module.json` and provide the `is_admin` middleware alias.
 
-```js
-import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
-import collectModuleAssetsPaths from './vite-module-loader.js';
-
-async function getConfig() {
-	const paths = [
-		// css
-		'resources/css/app.css',
-        //...
-
-		// js
-		'resources/js/app.js',
-        //...
-	];
-	const allPaths = await collectModuleAssetsPaths(paths, 'Modules');
-
-	return defineConfig({
-		plugins: [
-			laravel({
-				input: allPaths,
-				refresh: true,
-			})
-		]
-	});
-}
-
-export default getConfig();
-
+```sh
+git clone https://github.com/mikitosina1/module_manager.git Modules/ModuleManager
+php artisan module:enable ModuleManager
+php artisan migrate
 ```
+
+Run Composer dependency installation from the host root. The host Vite setup discovers the module's React entry point automatically.
+
+## Requirements and compatibility
+
+The current module manifest declares PHP `^8.1`, Laravel `^10.10`, Laravel UI `^4.5`, and `nwidart/laravel-modules` `^10.0`. This module is also maintained inside a newer host application. Verify dependency compatibility in the target host before installing; use its Composer merge-plugin and lockfile rather than installing module dependencies independently.
+
+Feature tests are under `Tests/Feature`. Run them using the host application's test bootstrap.
