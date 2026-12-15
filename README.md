@@ -1,45 +1,43 @@
 # ModuleManager
 
-An admin module for viewing and managing modules registered with `nwidart/laravel-modules`. It provides an admin UI component and authenticated admin API endpoints.
+An admin module for managing modules registered with `nwidart/laravel-modules`. It provides a React administration page, an authenticated API, and role-based access settings stored by the host application.
 
 ## Features
 
-- List installed modules.
-- Enable and disable a module.
-- Delete a module through the module-management action.
-- Read module settings and configure module access/permissions.
-- Admin authorization, request validation, API Resources, service-layer helpers, and console commands.
-- React module management pages with localized translations.
+- List modules and enable, disable, or delete them.
+- Configure per-role permissions for modules that declare a `*Permissions` class implementing the host's `ModulePermissions` contract.
+- React module settings page and localized UI.
 
 ## API
 
-Routes are under `/api/v1/admin/modules` and require `auth:sanctum` and `is_admin`:
+All endpoints use `/api/v1/admin/modules` and require `auth:sanctum` plus `is_admin`.
 
-| Method | Endpoint | Purpose | Access |
-| --- | --- | --- | --- |
-| `GET` | `/api/v1/admin/modules` | List modules | `auth:sanctum`, `is_admin` |
-| `POST` | `/api/v1/admin/modules/{module}/enable` | Enable a module | `auth:sanctum`, `is_admin` |
-| `POST` | `/api/v1/admin/modules/{module}/disable` | Disable a module | `auth:sanctum`, `is_admin` |
-| `DELETE` | `/api/v1/admin/modules/{module}` | Delete a module | `auth:sanctum`, `is_admin` |
-| `GET` | `/api/v1/admin/modules/{module}/settings` | Read settings | `auth:sanctum`, `is_admin` |
-| `PUT` | `/api/v1/admin/modules/{module}/settings/access` | Update module access | `auth:sanctum`, `is_admin` |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/admin/modules` | List modules |
+| `POST` | `/api/v1/admin/modules/{module}/enable` | Enable a module |
+| `POST` | `/api/v1/admin/modules/{module}/disable` | Disable a module |
+| `DELETE` | `/api/v1/admin/modules/{module}` | Delete a module from disk |
+| `GET` | `/api/v1/admin/modules/{module}/settings` | Read module permissions and roles |
+| `PUT` | `/api/v1/admin/modules/{module}/settings/access` | Save role permissions |
 
-The route service provider adds the `/api` prefix shown above. The host may add further prefixes.
+Deleting a module removes its directory from the host project. Use the operation carefully and keep the module's independent Git repository backed up or remotely pushed.
 
-## Installation in a host application
+## Install in a host
 
-Place the repository at `Modules/ModuleManager` in a Laravel host using `nwidart/laravel-modules`. The host must register the provider from `module.json` and provide the `is_admin` middleware alias.
+Clone this repository into `Modules/ModuleManager`. The host must use Laravel 13, PHP 8.4, and `nwidart/laravel-modules` 12. Install dependencies from the host root through its Composer merge plugin.
 
 ```sh
 git clone https://github.com/mikitosina1/module_manager.git Modules/ModuleManager
-php artisan module:enable ModuleManager
-php artisan migrate
+ddev composer install
+ddev artisan module:enable ModuleManager
+ddev artisan migrate
+ddev npm install
+ddev npm run build
 ```
 
-Run Composer dependency installation from the host root. The host Vite setup discovers the module's React entry point automatically.
+The host build discovers the module's React entry point when the module is enabled. The host must register the module provider from `module.json`, provide the `is_admin` middleware alias, and include the shared module settings tables/migrations. Run `php artisan route:list --path=api/v1/admin/modules` to inspect registered endpoints.
 
-## Requirements and compatibility
+## Development
 
-The current module manifest declares PHP `^8.1`, Laravel `^10.10`, Laravel UI `^4.5`, and `nwidart/laravel-modules` `^10.0`. This module is also maintained inside a newer host application. Verify dependency compatibility in the target host before installing; use its Composer merge-plugin and lockfile rather than installing module dependencies independently.
-
-Feature tests are under `Tests/Feature`. Run them using the host application's test bootstrap.
+Feature tests are under `Tests/Feature`. Run them from the host application so they use the host bootstrap and database. Check `composer.json` and `module.json` for dependency and provider metadata.

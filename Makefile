@@ -1,15 +1,14 @@
-.PHONY: setup composer clean setup-ddev composer-ddev vite-ddev
-setup: composer vite
-setup-ddev: composer-ddev vite-ddev
+.PHONY: setup setup-ddev autoload build migrate
 
-composer: ## Run composer dependencies
-	composer dumpautoload
+setup: setup-ddev
 
-vite: ## Compile js, css
-	npm run build
+setup-ddev: autoload build migrate
 
-composer-ddev: ## Composer stuff with using ddev on local
-	ddev exec composer dumpautoload
+autoload: ## Refresh the host application's Composer autoloader
+	ddev composer dump-autoload
 
-vite-ddev: ## Compile js, css with using ddev
-	ddev exec npm run build
+build: ## Build the host frontend and regenerate enabled module entries
+	ddev npm run build
+
+migrate: ## Run host and enabled module migrations
+	ddev artisan migrate
